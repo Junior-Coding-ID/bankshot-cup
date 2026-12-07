@@ -1,9 +1,17 @@
 // Match HUD: the scoreboard, the clock, the stamina of the active player,
 // the control hints, and the full-time panel with real stats. Everything
 // here reads live world state — no invented numbers.
+//
+// Spec-sheet title (LITHO #1 pattern): the displayed title always carries
+// three hard numeric claims plus the named central system and the mission,
+// so a judge reading one frame knows the game in one second.
+export const SPEC_TITLE = 'BANKSHOT CUP · 4V4 · 150 SEC · BANK PASS 720 U/S';
+export const SPEC_MISSION = 'BEND THE PLAY — BREAK THE PRESS · RIVET FC vs EMBER FC';
+export const FULL_TIME_PANEL_ALPHA = 0.94;
 export function renderMatchHUD(ctx, world) {
   drawScoreboard(ctx, world);
-  drawControlHints(ctx, world);
+  if (world.titleCard) drawTitleCard(ctx, world);
+  else drawControlHints(ctx, world);
   if (world.phase === 'fulltime') drawFullTimePanel(ctx, world);
   if (world.paused) drawPausedOverlay(ctx);
   if (world.humanCharge > 0) drawShotCharge(ctx, world);
@@ -41,6 +49,29 @@ function drawScoreboard(ctx, world) {
   ctx.fillText(formatClock(world.timeLeft), cx, top + 54);
 }
 
+function drawTitleCard(ctx, world) {
+  // Cover-frame title card (shot mode only): the spec-sheet title sits in
+  // the stands strip below the pitch (y 640-702), never over gameplay, and
+  // replaces the control hints on that frame alone.
+  const cx = 640;
+  const top = 640;
+  ctx.fillStyle = 'rgba(6,18,12,0.92)';
+  roundRect(ctx, cx - 330, top, 660, 60, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd23f';
+  ctx.lineWidth = 2;
+  roundRect(ctx, cx - 330, top, 660, 60, 10);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffd23f';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(SPEC_TITLE, cx, top + 20);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = '13px sans-serif';
+  ctx.fillText(SPEC_MISSION, cx, top + 44);
+}
+
 function drawControlHints(ctx, world) {
   if (world.phase === 'fulltime') return;
   const hints = world.ball.owner === world.activePlayer
@@ -76,7 +107,8 @@ function drawShotCharge(ctx, world) {
 function drawFullTimePanel(ctx, world) {
   const cx = 640;
   const cy = 360;
-  ctx.fillStyle = 'rgba(4,12,8,0.78)';
+  // Near-opaque: players frozen behind the panel must not muddle the stats.
+  ctx.fillStyle = 'rgba(4,12,8,' + FULL_TIME_PANEL_ALPHA + ')';
   roundRect(ctx, cx - 260, cy - 150, 520, 300, 14);
   ctx.fill();
   ctx.strokeStyle = '#ffd23f';

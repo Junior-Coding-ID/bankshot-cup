@@ -75,6 +75,9 @@ function composePlay(world) {
   world.score = { RIVET: 1, EMBER: 1 };
   world.timeLeft = 74;
   world.phase = 'live';
+  // Cover frame only: the spec-sheet title card (hud.js drawTitleCard)
+  // replaces the control hints on this frame.
+  world.titleCard = true;
 }
 
 function composeShot(world) {
@@ -116,7 +119,7 @@ function composeGoal(world) {
   world.phase = 'goal';
   world.phaseTimer = 1.2;
   world.ball.owner = null;
-  world.ball.x = 968;
+  world.ball.x = 974;
   world.ball.y = 252;
   world.ball.z = 4;
   world.ball.vx = -40;

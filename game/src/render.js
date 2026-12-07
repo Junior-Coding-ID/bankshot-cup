@@ -49,10 +49,10 @@ function sy(world, y) {
 function drawStands(ctx, world, view) {
   const W = world.cfg.canvasWidth;
   const H = world.cfg.canvasHeight;
-  ctx.fillStyle = '#0d1f16';
+  ctx.fillStyle = '#0b1a13';
   ctx.fillRect(0, 0, W, H);
   // Stands: dark tiers with crowd dots that bounce with excitement.
-  ctx.fillStyle = '#12291d';
+  ctx.fillStyle = '#10231a';
   ctx.fillRect(0, 0, W, 112);
   ctx.fillRect(0, 636, W, 84);
   ctx.fillRect(0, 112, 148, 524);
@@ -94,9 +94,10 @@ function drawPitch(ctx, world) {
   const Y = cfg.pitchY;
   const W = cfg.pitchWidth;
   const H = cfg.pitchHeight;
-  // Striped indoor turf.
+  // Striped indoor turf — the dominant read must be "soccer pitch", so the
+  // stripes carry real contrast and the stands sit darker behind them.
   for (let i = 0; i < 12; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#1f8a3d' : '#1a7a35';
+    ctx.fillStyle = i % 2 === 0 ? '#229a44' : '#14702c';
     ctx.fillRect(X + (i * W) / 12, Y, W / 12 + 1, H);
   }
   // Mow texture: faint horizontal bands.
@@ -191,13 +192,14 @@ function drawWalls(ctx, world) {
   const cfg = world.cfg;
   const X = cfg.pitchX;
   const Y = cfg.pitchY;
-  // Quiet glass boards: a pale edge and a soft sheen, never neon.
-  ctx.fillStyle = 'rgba(190,220,235,0.28)';
+  // Quiet glass boards: a pale edge and a soft sheen, never neon — the
+  // walls are a game rule, not the visual. Keep them dimmer than the turf.
+  ctx.fillStyle = 'rgba(190,220,235,0.20)';
   ctx.fillRect(X - 2, Y - 14, cfg.pitchWidth + 4, 12);
   ctx.fillRect(X - 2, Y + cfg.pitchHeight + 2, cfg.pitchWidth + 4, 12);
   ctx.fillRect(X - 14, Y - 2, 12, cfg.pitchHeight + 4);
   ctx.fillRect(X + cfg.pitchWidth + 2, Y - 2, 12, cfg.pitchHeight + 4);
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
   ctx.fillRect(X - 2, Y - 14, cfg.pitchWidth + 4, 2);
   ctx.fillRect(X - 2, Y + cfg.pitchHeight + 12, cfg.pitchWidth + 4, 2);
 }
