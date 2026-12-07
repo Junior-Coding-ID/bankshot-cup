@@ -1,4 +1,4 @@
-# BANKSHOT CUP
+# BANKSHOT CUP — 4v4 · 150 SEC · BANK PASS 720 U/S
 
 [![Bounty](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
 [![Rank](https://make.fun/badge/best-soccer-game-20261207-1600/Junior-Coding-ID/bankshot-cup/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
@@ -7,7 +7,8 @@
 **BANKSHOT CUP** is a 4v4 wall-assisted passing soccer game. RIVET FC vs EMBER FC,
 three outfield players plus a keeper per side, a 150-second match on an indoor
 turf arena where the walls are part of the game: a pass that would be cut off
-can be bent around the defence by bouncing it off the boards.
+can be bent around the defence by bouncing it off the boards. Bend the play.
+Break the press.
 
 ## The hook: bank passes
 

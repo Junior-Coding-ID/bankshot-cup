@@ -46,11 +46,30 @@ function copyTree(src: string, dst: string): void {
   }
 }
 
+function validateScreenshots(dir: string): void {
+  // Fail fast with a readable error when a screenshot is missing, not an
+  // image, or over the bounty cap — buildDossier would refuse these too,
+  // but only after copying the whole tree.
+  const shots = readdirSync(dir).filter((f) => !f.startsWith('.')).sort();
+  if (shots.length === 0) throw new Error('main: screenshots/ holds no image');
+  if (shots.length > CAPS.screenshots.max) {
+    throw new Error('main: screenshots/ holds ' + shots.length + ' images, over the ' + CAPS.screenshots.max + ' allowed');
+  }
+  for (const file of shots) {
+    if (!/\.(png|jpe?g)$/i.test(file)) throw new Error('main: screenshots/' + file + ' is not a PNG or JPEG');
+    const bytes = statSync(join(dir, file)).size;
+    if (bytes > CAPS.screenshots.max_bytes) {
+      throw new Error('main: screenshots/' + file + ' is ' + bytes + ' bytes, over the ' + CAPS.screenshots.max_bytes + ' allowed');
+    }
+  }
+}
+
 function handIn(): void {
   const gameDir = join(repoRoot, 'game');
   const shotsDir = join(repoRoot, 'screenshots');
   if (!existsSync(gameDir)) throw new Error('main: game/ missing in ' + repoRoot);
   if (!existsSync(shotsDir)) throw new Error('main: screenshots/ missing in ' + repoRoot);
+  validateScreenshots(shotsDir);
   clearOutputContents(outputDir);
   copyTree(gameDir, join(outputDir, 'game'));
   copyTree(shotsDir, join(outputDir, 'screenshots'));
