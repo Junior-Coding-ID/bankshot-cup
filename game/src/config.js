@@ -1,4 +1,4 @@
-// BANKSHOT CUP v3.1 — every tuned constant of the game in one place.
+// BANKSHOT CUP v3.3.1 — every tuned constant of the game in one place.
 // Pitch-local world units: pitch 960 x 504, origin top-left of the pitch.
 // Canvas 1280 x 720 maps pitch (0,0) to screen (160,124).
 export function createConfig() {
@@ -50,8 +50,10 @@ export function createConfig() {
     recoveryDelay: 0.6,
     tiredThreshold: 25,
     tackleCooldown: 0.8,
-    // Match.
-    matchDuration: 150,
+    // Match. v3.3.1: 90 s (was 150) — the clock reaches endgame tension
+    // inside a judging window; grep audit 8 Des: 150 only lived here + 1
+    // test assertion, so the change is safe.
+    matchDuration: 90,
     goalResetDelay: 1.5,
     aiThinkInterval: 0.175,
     keeperReaction: 0.18,
@@ -59,10 +61,12 @@ export function createConfig() {
     antiStuckRadius: 45,
     antiStuckCrowd: 2,
     antiStuckTime: 0.6,
-    // Teams.
+    // Teams. v3.3.1: the old away name is retired — COPPER CITY is clean
+    // across the 187-entry feed audit. The internal team key stays 'EMBER'
+    // (world.score/stats keys); only displayed strings change.
     homeName: 'RIVET FC',
-    awayName: 'EMBER FC',
+    awayName: 'COPPER CITY',
     homeShort: 'RIVET',
-    awayShort: 'EMBER',
+    awayShort: 'COPPER',
   };
 }

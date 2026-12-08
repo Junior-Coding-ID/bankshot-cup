@@ -52,6 +52,17 @@ function startPlayMode(canvas, ctx) {
   });
   world.activePlayer = world.players.find((p) => p.team === 'RIVET' && p.role === 'FW');
   if (world.activePlayer) world.activePlayer.aiMode = 'human';
+  // v3.3.1: live Title Screen with PLAY (brief). The game sits frozen on
+  // the kickoff formation behind the prompt until the first key or click;
+  // the small title card shows here only — never on an action screenshot.
+  world.titleCard = true;
+  world.titleShown = true;
+  const dismissTitle = () => {
+    world.titleShown = false;
+    world.titleCard = false;
+  };
+  window.addEventListener('keydown', dismissTitle, { once: true });
+  window.addEventListener('pointerdown', dismissTitle, { once: true });
   let last = performance.now();
   let acc = 0;
   const dt = world.cfg.fixedDt;
@@ -64,7 +75,8 @@ function startPlayMode(canvas, ctx) {
     const sys = readSystemKeys(input);
     if (sys.pausePressed) world.paused = !world.paused;
     if (sys.mutePressed) toggleMute(audio);
-    if (!world.paused) {
+    // Frozen behind the title screen until PLAY is dismissed.
+    if (!world.paused && !world.titleShown) {
       ensureAudio(audio);
       const edges = readInputEdges(input);
       acc += elapsed;

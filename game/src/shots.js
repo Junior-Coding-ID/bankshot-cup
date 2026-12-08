@@ -70,14 +70,23 @@ function composePlay(world) {
   const best = solveBankPass(passer, receiver, 'top', world.cfg, world.cfg.bankPassSpeed);
   if (best) {
     world.pendingPass = { player: passer, target: receiver, solution: best, bank: true };
-    runSeconds(world, 0.45);
+    runSeconds(world, 0.55);
+    // v3.3: the cover must name the system in-frame. The pass is further
+    // along (longer visible trail), the gold trail is restored to full
+    // brightness, the aim overlay is re-armed from the same solution so the
+    // "BANK PASS 720 U/S" label draws, and the ball gets its halo.
+    if (world.bankTrail) world.bankTrail.timer = 0.9;
+    world.bankAim = { from: best.from, bounce: best.bounce, target: best.target };
+    world.ballHalo = true;
   }
   world.score = { RIVET: 1, EMBER: 1 };
-  world.timeLeft = 74;
+  world.timeLeft = 44;
   world.phase = 'live';
-  // Cover frame only: the spec-sheet title card (hud.js drawTitleCard)
-  // replaces the control hints on this frame.
-  world.titleCard = true;
+  // v3.3.1: NO title card on the action frame — the cover is pure gameplay
+  // (defender closing the direct lane, gold bank-pass trail off the wall,
+  // receiver beyond the bounce). The small title card lives only on the
+  // live title screen. The 90-second match reads 00:44 here.
+  world.titleCard = false;
 }
 
 function composeShot(world) {
@@ -107,6 +116,10 @@ function composeShot(world) {
   keeper.diving = true;
   keeper.speedBoost = 1.9;
   runSeconds(world, 0.30);
+  // v3.3: the shot in this frame WAS charged to 95% (executeShot power
+  // 0.95 above), so the SHOT POWER bar draws at 95% — the charged-shot
+  // system is now visible in the frame instead of only implied.
+  world.humanCharge = 0.95 * world.cfg.chargeTimeMax;
   world.phase = 'live';
 }
 
@@ -125,7 +138,7 @@ function composeGoal(world) {
   world.ball.vx = -40;
   world.ball.vy = 0;
   world.ball.vz = 0;
-  world.goalBanner = { team: 'RIVET', timer: 1.2 };
+  world.goalBanner = { team: 'RIVET', timer: 1.2, bankAssist: true };
   world.netRipple = { side: 'right', timer: 1.2, strength: 1 };
   world.crowd.level = 3;
   world.crowd.excitement = 1;
@@ -155,7 +168,8 @@ function composeEnd(world) {
 function spawnGoalConfetti(world, x, y) {
   const colors = ['#ffd23f', '#19b8d8', '#ff6b4a', '#ffffff'];
   world.particles = world.particles || [];
-  for (let i = 0; i < 40; i++) {
+  // v3.3.1: confetti cut ~50% (was 40) so the ball in the net stays clean.
+  for (let i = 0; i < 20; i++) {
     world.particles.push({
       x: 160 + x + (world.rand() - 0.5) * 120,
       y: 124 + y + (world.rand() - 0.5) * 160,

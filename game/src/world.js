@@ -59,6 +59,7 @@ export function createMatchWorld(seed, options) {
     crowd: { level: 0, excitement: 0, roar: 0 },
     particles: [],
     bankTrail: null,
+    bankBoost: null,
     humanCharge: 0,
     paused: false,
   };
@@ -107,6 +108,10 @@ export function stepWorld(world, input, dt) {
     world.bankTrail.timer -= dt;
     if (world.bankTrail.timer <= 0) world.bankTrail = null;
   }
+  if (world.bankBoost) {
+    world.bankBoost.timer -= dt;
+    if (world.bankBoost.timer <= 0) world.bankBoost = null;
+  }
   if (world.particles) {
     for (const pt of world.particles) {
       pt.x += (pt.vx || 0) * dt;
@@ -121,6 +126,12 @@ function onBallEvent(world, e) {
   if (e.type === 'goal') {
     registerGoal(world, e.side);
     return;
+  }
+  if (e.type === 'wall') {
+    // Visual-only BANK BOOST: a ripple + flash + gold ball glow for 1.2 s
+    // after a wall bounce. Set from the sim's own wall event — no physics,
+    // no new state the sim reads back. Deterministic from the seed.
+    world.bankBoost = { x: e.x, y: e.y, timer: 1.2 };
   }
   world.events.push(e);
 }

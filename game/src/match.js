@@ -160,6 +160,7 @@ export function resetMatch(world) {
   world.tick = 0;
   world.goalBanner = null;
   world.netRipple = null;
+  world.bankBoost = null;
   world.events.push({ type: 'rematch' });
   resetKickoff(world, 'RIVET');
 }
