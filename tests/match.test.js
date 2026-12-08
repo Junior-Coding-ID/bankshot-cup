@@ -25,7 +25,7 @@ let totalSaves = 0;
 let totalInterceptions = 0;
 for (let seed = 1; seed <= 20; seed++) {
   const world = fresh(seed);
-  // Step until full-time (goal/kickoff pauses stretch wall time past 150 s).
+  // Step until full-time (goal/kickoff pauses stretch wall time past 90 s).
   for (let i = 0; i < 240 * 120 && world.phase !== 'fulltime'; i++) {
     stepWorld(world, {}, world.cfg.fixedDt);
   }
@@ -84,7 +84,7 @@ check('sims: bank passes complete sometimes', totalBank >= 1, totalBank + ' bank
   check('rematch: full-time reached before reset', world.phase === 'fulltime');
   resetMatch(world);
   check('rematch: score back to 0-0', world.score.RIVET === 0 && world.score.EMBER === 0);
-  check('rematch: clock back to 150 s', world.timeLeft === 150);
+  check('rematch: clock back to 90 s', world.timeLeft === 90);
   check('rematch: phase back to kickoff', world.phase === 'kickoff');
 }
 
