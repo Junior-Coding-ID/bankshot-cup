@@ -1,5 +1,5 @@
-// BANKSHOT CUP — entrypoint: copies game/ + screenshots/ to the output directory
-// and writes dossier.json with buildDossier from vendor/makefun-game.ts.
+// BANKSHOT CUP v3.3.1 — entrypoint: copies game/ + screenshots/ to the output
+// directory and writes dossier.json with buildDossier from vendor/makefun-game.ts.
 // Node 22 standard library only. Erasable TypeScript: no enums, no namespaces,
 // no parameter properties, no imports of anything but node: modules and the
 // vendored dossier library. Paths resolve from import.meta.url; the output
@@ -16,6 +16,10 @@ const CAPS = {
   game_max_bytes: 50331648,
   game_path_max_bytes: 1000,
 };
+
+// v3.3: a screenshot under 8 KiB at 1280x720 is almost certainly a blank or
+// truncated capture, not a game frame — refuse it here instead of shipping it.
+const MIN_SHOT_BYTES = 8192;
 
 const repoRoot = fileURLToPath(new URL('./', import.meta.url));
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
@@ -48,18 +52,21 @@ function copyTree(src: string, dst: string): void {
 
 function validateScreenshots(dir: string): void {
   // Fail fast with a readable error when a screenshot is missing, not an
-  // image, or over the bounty cap — buildDossier would refuse these too,
-  // but only after copying the whole tree.
+  // image, over the bounty cap, or suspiciously tiny — buildDossier would
+  // refuse the first three too, but only after copying the whole tree.
   const shots = readdirSync(dir).filter((f) => !f.startsWith('.')).sort();
   if (shots.length === 0) throw new Error('main: screenshots/ holds no image');
   if (shots.length > CAPS.screenshots.max) {
-    throw new Error('main: screenshots/ holds ' + shots.length + ' images, over the ' + CAPS.screenshots.max + ' allowed');
+    throw new Error('main: screenshots/' + shots.length + ' images, over the ' + CAPS.screenshots.max + ' allowed');
   }
   for (const file of shots) {
     if (!/\.(png|jpe?g)$/i.test(file)) throw new Error('main: screenshots/' + file + ' is not a PNG or JPEG');
     const bytes = statSync(join(dir, file)).size;
     if (bytes > CAPS.screenshots.max_bytes) {
       throw new Error('main: screenshots/' + file + ' is ' + bytes + ' bytes, over the ' + CAPS.screenshots.max_bytes + ' allowed');
+    }
+    if (bytes < MIN_SHOT_BYTES) {
+      throw new Error('main: screenshots/' + file + ' is only ' + bytes + ' bytes, under the ' + MIN_SHOT_BYTES + ' minimum — likely a blank capture');
     }
   }
 }
